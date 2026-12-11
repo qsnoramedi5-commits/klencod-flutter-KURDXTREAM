@@ -3,6 +3,9 @@ import 'package:http/http.dart' as http;
 import '../config/servers.dart';
 import '../models/xtream_models.dart';
 
+typedef JsonMap = Map<String, dynamic>;
+typedef EpisodeList = List<EpisodeItem>;
+
 class XtreamApiService {
   final XtreamServerConfig server;
 
@@ -27,11 +30,11 @@ class XtreamApiService {
         .get(_buildApiUri())
         .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
-      throw Exception('Failed to connect to server (${response.statusCode})');
+      throw Exception('Failed to connect (${response.statusCode})');
     }
     final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, dynamic>) {
-      throw Exception('Invalid account response format');
+    if (decoded is! JsonMap) {
+      throw Exception('Invalid response');
     }
     return AccountStatus.fromJson(decoded);
   }
@@ -43,10 +46,11 @@ class XtreamApiService {
     if (response.statusCode != 200) return [];
     final decoded = jsonDecode(response.body);
     if (decoded is! List) return [];
-    return decoded
-        .whereType>()
-        .map(XtreamCategory.fromJson)
-        .toList();
+    final List<XtreamCategory> items = [];
+    for (final item in decoded) {
+      if (item is JsonMap) items.add(XtreamCategory.fromJson(item));
+    }
+    return items;
   }
 
   Future<List<LiveChannel>> getLiveStreams({String? categoryId}) async {
@@ -60,10 +64,11 @@ class XtreamApiService {
     if (response.statusCode != 200) return [];
     final decoded = jsonDecode(response.body);
     if (decoded is! List) return [];
-    return decoded
-        .whereType>()
-        .map(LiveChannel.fromJson)
-        .toList();
+    final List<LiveChannel> items = [];
+    for (final item in decoded) {
+      if (item is JsonMap) items.add(LiveChannel.fromJson(item));
+    }
+    return items;
   }
 
   Future<List<VodMovie>> getVodStreams({String? categoryId}) async {
@@ -77,10 +82,11 @@ class XtreamApiService {
     if (response.statusCode != 200) return [];
     final decoded = jsonDecode(response.body);
     if (decoded is! List) return [];
-    return decoded
-        .whereType>()
-        .map(VodMovie.fromJson)
-        .toList();
+    final List<VodMovie> items = [];
+    for (final item in decoded) {
+      if (item is JsonMap) items.add(VodMovie.fromJson(item));
+    }
+    return items;
   }
 
   Future<List<SeriesItem>> getSeries({String? categoryId}) async {
@@ -94,13 +100,14 @@ class XtreamApiService {
     if (response.statusCode != 200) return [];
     final decoded = jsonDecode(response.body);
     if (decoded is! List) return [];
-    return decoded
-        .whereType>()
-        .map(SeriesItem.fromJson)
-        .toList();
+    final List<SeriesItem> items = [];
+    for (final item in decoded) {
+      if (item is JsonMap) items.add(SeriesItem.fromJson(item));
+    }
+    return items;
   }
 
-  Future>> getSeriesEpisodes(int seriesId) async {
+  Future> getSeriesEpisodes(int seriesId) async {
     final response = await http
         .get(_buildApiUri({
           'action': 'get_series_info',
@@ -110,17 +117,18 @@ class XtreamApiService {
 
     if (response.statusCode != 200) return {};
     final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, dynamic>) return {};
+    if (decoded is! JsonMap) return {};
 
     final episodesMap = decoded['episodes'];
-    final Map<String, List<EpisodeItem>> result = {};
-    if (episodesMap is Map<String, dynamic>) {
+    final Map<String, EpisodeList> result = {};
+    if (episodesMap is JsonMap) {
       episodesMap.forEach((seasonKey, epList) {
         if (epList is List) {
-          result[seasonKey] = epList
-              .whereType>()
-              .map(EpisodeItem.fromJson)
-              .toList();
+          final EpisodeList parsed = [];
+          for (final ep in epList) {
+            if (ep is JsonMap) parsed.add(EpisodeItem.fromJson(ep));
+          }
+          result[seasonKey] = parsed;
         }
       });
     }
