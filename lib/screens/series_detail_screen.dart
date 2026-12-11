@@ -63,7 +63,6 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Info
                 Container(
                   padding: const EdgeInsets.all(16),
                   color: const Color(0xFF111827),
@@ -130,8 +129,6 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
                     ],
                   ),
                 ),
-
-                // Season Selector Chips
                 if (_seasons.isNotEmpty)
                   SizedBox(
                     height: 54,
@@ -158,8 +155,6 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
                       }).toList(),
                     ),
                   ),
-
-                // Episodes List
                 Expanded(
                   child: episodes.isEmpty
                       ? const Center(
@@ -181,8 +176,8 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               leading: CircleAvatar(
-                                backgroundColor:
-                                    const Color(0xFF00E5FF).withOpacity(0.15),
+                                backgroundColor: const Color(0xFF00E5FF)
+                                    .withValues(alpha: 0.15),
                                 child: Text(
                                   '${ep.episodeNum}',
                                   style: const TextStyle(

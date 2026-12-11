@@ -14,13 +14,19 @@ class AccountStatus {
   });
 
   factory AccountStatus.fromJson(Map<String, dynamic> json) {
-    final userInfo = json['user_info'] ?? {};
+    final rawUserInfo = json['user_info'];
+    final userInfo = rawUserInfo is Map<String, dynamic>
+        ? rawUserInfo
+        : <String, dynamic>{};
+
     final expRaw = userInfo['exp_date']?.toString();
     DateTime? expDate;
 
-    if (expRaw != null && expRaw.isNotEmpty && expRaw != 'null') {
+    if (expRaw != null &&
+        expRaw.isNotEmpty &&
+        expRaw.toLowerCase() != 'null') {
       final seconds = int.tryParse(expRaw);
-      if (seconds != null) {
+      if (seconds != null && seconds > 0) {
         expDate = DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
       }
     }
@@ -111,12 +117,13 @@ class VodMovie {
   });
 
   factory VodMovie.fromJson(Map<String, dynamic> json) {
+    final rawExt = json['container_extension']?.toString().trim() ?? '';
     return VodMovie(
       streamId: int.tryParse(json['stream_id']?.toString() ?? '0') ?? 0,
       name: json['name']?.toString() ?? 'Untitled Movie',
       streamIcon: json['stream_icon']?.toString() ?? '',
       categoryId: json['category_id']?.toString() ?? '',
-      containerExtension: json['container_extension']?.toString() ?? 'mp4',
+      containerExtension: rawExt.isEmpty ? 'mp4' : rawExt,
       rating: json['rating']?.toString() ?? '',
     );
   }
@@ -165,11 +172,12 @@ class EpisodeItem {
   });
 
   factory EpisodeItem.fromJson(Map<String, dynamic> json) {
+    final rawExt = json['container_extension']?.toString().trim() ?? '';
     return EpisodeItem(
       id: json['id']?.toString() ?? '',
       episodeNum: int.tryParse(json['episode_num']?.toString() ?? '0') ?? 0,
       title: json['title']?.toString() ?? 'Episode',
-      containerExtension: json['container_extension']?.toString() ?? 'mp4',
+      containerExtension: rawExt.isEmpty ? 'mp4' : rawExt,
     );
   }
 }

@@ -60,7 +60,6 @@ class _TvLogoPainter extends CustomPainter {
       ..strokeWidth = w * 0.065
       ..strokeCap = StrokeCap.round;
 
-    // Left & Right TV Antennas
     canvas.drawLine(
       Offset(w * 0.32, h * 0.08),
       Offset(w * 0.48, h * 0.26),
@@ -72,7 +71,6 @@ class _TvLogoPainter extends CustomPainter {
       antennaPaint,
     );
 
-    // TV Outer Body Gradient
     final bodyRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(w * 0.08, h * 0.26, w * 0.84, h * 0.62),
       Radius.circular(w * 0.16),
@@ -85,7 +83,6 @@ class _TvLogoPainter extends CustomPainter {
       ).createShader(bodyRect.outerRect);
     canvas.drawRRect(bodyRect, bodyPaint);
 
-    // Inner Dark Screen
     final screenRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(w * 0.16, h * 0.34, w * 0.68, h * 0.46),
       Radius.circular(w * 0.10),
@@ -95,7 +92,6 @@ class _TvLogoPainter extends CustomPainter {
       Paint()..color = const Color(0xFF0B0F19),
     );
 
-    // Play Triangle Inside Screen
     final playPath = Path()
       ..moveTo(w * 0.43, h * 0.46)
       ..lineTo(w * 0.43, h * 0.68)
@@ -106,7 +102,6 @@ class _TvLogoPainter extends CustomPainter {
       Paint()..color = const Color(0xFFFFD600),
     );
 
-    // TV Stand Feet
     canvas.drawLine(
       Offset(w * 0.28, h * 0.88),
       Offset(w * 0.22, h * 0.96),

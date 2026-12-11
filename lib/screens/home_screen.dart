@@ -16,7 +16,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedServerIndex = 0;
-  int _currentTab = 0; // 0: Live TV, 1: Movies, 2: Series/Dramas
+  int _currentTab = 0;
   String _searchQuery = '';
   String? _selectedCategoryId;
 
@@ -50,11 +50,12 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       setState(() => _accountStatus = status);
       await _loadTabData();
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Could not connect to ${kConfiguredServers[index].name}.\nCheck server availability or credentials.';
+        _errorMessage =
+            'Could not connect to ${kConfiguredServers[index].name}.\nCheck server availability or credentials.';
       });
     }
   }
@@ -95,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -113,14 +114,15 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         title: const KurdTvLogo(size: 34),
         actions: [
-          // Server Selector Dropdown (No Login Screen Needed)
           Container(
             margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: const Color(0xFF1E293B),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.4)),
+              border: Border.all(
+                color: const Color(0xFF00E5FF).withValues(alpha: 0.4),
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<int>(
@@ -150,10 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          // Expiration Date & Account Status Card
           _buildExpirationBanner(),
-
-          // Search Input
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
             child: TextField(
@@ -177,8 +176,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
             ),
           ),
-
-          // Category Horizontal Strip
           if (_categories.isNotEmpty)
             SizedBox(
               height: 48,
@@ -188,7 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemCount: _categories.length + 1,
                 itemBuilder: (context, index) {
                   final isAll = index == 0;
-                  final catId = isAll ? null : _categories[index - 1].categoryId;
+                  final catId =
+                      isAll ? null : _categories[index - 1].categoryId;
                   final label =
                       isAll ? 'All' : _categories[index - 1].categoryName;
                   final isSelected = _selectedCategoryId == catId;
@@ -216,8 +214,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-
-          // Content Body
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -255,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: const Color(0xFF111827),
-        indicatorColor: const Color(0xFF00E5FF).withOpacity(0.2),
+        indicatorColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
         selectedIndex: _currentTab,
         onDestinationSelected: (idx) {
           setState(() {
@@ -302,8 +298,8 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: expired
-              ? Colors.redAccent.withOpacity(0.5)
-              : const Color(0xFF00E5FF).withOpacity(0.3),
+              ? Colors.redAccent.withValues(alpha: 0.5)
+              : const Color(0xFF00E5FF).withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -341,8 +337,8 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: expired
-                    ? Colors.redAccent.withOpacity(0.2)
-                    : const Color(0xFF00E5FF).withOpacity(0.15),
+                    ? Colors.redAccent.withValues(alpha: 0.2)
+                    : const Color(0xFF00E5FF).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -454,7 +450,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    // Tab 2: Series & Dramas
     final filtered = _series
         .where(
             (s) => s.name.toLowerCase().contains(_searchQuery.toLowerCase()))
